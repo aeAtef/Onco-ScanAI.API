@@ -1,0 +1,6 @@
+@OncoScanAI.API_HostAddress = http://localhost:5237
+
+GET {{OncoScanAI.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
