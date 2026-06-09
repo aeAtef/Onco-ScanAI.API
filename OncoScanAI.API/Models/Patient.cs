@@ -30,8 +30,6 @@ namespace OncoScanAI.API.Models
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
-        // Navigation Properties
-
         public ICollection<XrayImage> XrayImages { get; set; } = new List<XrayImage>();
 
         public ICollection<Report>? Reports { get; set; }

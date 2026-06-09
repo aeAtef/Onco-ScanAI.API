@@ -16,8 +16,6 @@ namespace OncoScanAI.API.Models
 
         public DateTime SegmentationDate { get; set; } = DateTime.Now;
 
-        // Navigation Property
-
         [ForeignKey("ImageID")]
         public XrayImage XrayImage { get; set; }
     }

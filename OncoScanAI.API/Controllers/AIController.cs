@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Azure;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OncoScanAI.API.Data;
@@ -70,8 +71,8 @@ namespace OncoScanAI.API.Controllers
 
             if (result == null)
                 return StatusCode(500, "AI Service Error");
-
-            SaveBase64Image(result.visualization, filePath);
+            
+            SaveBase64Image(result.visualization ?? "", filePath);
             result.visualization = "";
 
             image.DetectionResults.Add(new DetectionResult
@@ -119,7 +120,7 @@ namespace OncoScanAI.API.Controllers
             {
                 PatientID = int.Parse(userId),
                 Sender = "ai",
-                Message = aiResponse.Response,
+                Message = aiResponse.Response ?? "",
                 SentAt = DateTime.Now
             };
 

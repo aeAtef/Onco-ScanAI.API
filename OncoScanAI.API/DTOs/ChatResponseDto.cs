@@ -2,6 +2,6 @@
 {
     public class ChatResponseDto
     {
-        public string Response { get; set; }
+        public string? Response { get; set; }
     }
 }

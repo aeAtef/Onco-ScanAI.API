@@ -1,7 +1,9 @@
-﻿using System.Text;
-using System.Text.Json;
-using OncoScanAI.API.DTOs;
+﻿using OncoScanAI.API.DTOs;
+using System.Net;
 using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace OncoScanAI.API.Services
 {
@@ -49,8 +51,64 @@ namespace OncoScanAI.API.Services
                 Response = hfResponse?.Answer
             };
         }
+        public static string HtmlToPlainText(string? html)
+        {
+            if (string.IsNullOrWhiteSpace(html))
+                return string.Empty;
 
+            string text = Regex.Replace(html, "<[^>]+>", " ");
+            text = WebUtility.HtmlDecode(text);
+            text = Regex.Replace(text, @"\s+", " ").Trim();
 
+            return text;
+        }
+        public class GenerateReportRequest
+        {
+            public bool HasTumor { get; set; }
+            public double ClassificationConfidence { get; set; }
+            public object Detections { get; set; } = default!;
+        }
+
+        public class GenerateReportResponse
+        {
+            public string Report { get; set; } = string.Empty;
+            public string ChatSessionId { get; set; } = string.Empty;
+        }
+        public async Task<GenerateReportResponse?> GenerateReportAsync(bool hasTumor, double classificationConfidence, object detections)
+        {
+            var request = new GenerateReportRequest
+            {
+                HasTumor = hasTumor,
+                ClassificationConfidence = classificationConfidence,
+                Detections = detections
+            };
+
+            var content = new StringContent(
+                JsonSerializer.Serialize(request, new JsonSerializerOptions
+                {
+                    PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
+                }),
+                Encoding.UTF8,
+                "application/json"
+            );
+
+            var response = await _httpClient.PostAsync(
+                "https://mgdan-bone-metastasis-api.hf.space/generate-report",
+                content
+            );
+
+            if (!response.IsSuccessStatusCode)
+                return null;
+
+            var json = await response.Content.ReadAsStringAsync();
+
+            return JsonSerializer.Deserialize<GenerateReportResponse>(
+                json,
+                new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+        }
         public async Task<PredictResponseDto?> PredictAsync(IFormFile file)
         {
             using var content = new MultipartFormDataContent();
@@ -81,6 +139,18 @@ namespace OncoScanAI.API.Services
                 }
             );
 
+            if (result == null)
+                return null;
+
+            var reportResponse = await GenerateReportAsync(
+                result.has_tumor,
+                result.classification_confidence,
+                result.detections ?? []
+            );
+
+            if (reportResponse != null)
+                result.Report = HtmlToPlainText(reportResponse.Report);
+            Console.WriteLine(result);
             return result;
         }
     }

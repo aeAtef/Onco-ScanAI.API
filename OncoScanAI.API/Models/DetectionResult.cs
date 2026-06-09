@@ -22,7 +22,5 @@ namespace OncoScanAI.API.Models
 
         [ForeignKey(nameof(ImageID))]
         public XrayImage? XrayImage { get; set; }
-
-        string? visualizationPath = null;
 }
 }

@@ -14,25 +14,21 @@ builder.Logging.AddFilter("Microsoft", LogLevel.Error);
 builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Error);
 builder.Logging.AddFilter("OncoScanAI.API.HttpLogging", LogLevel.Information);
 
-// ================= 1. تعديل الـ CORS (إضافة اللينك بتاع زميلك) =================
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowVercelApp",
         policy =>
         {
-            policy.WithOrigins("https://med-ai-v2-7gcx.vercel.app") // لينك الفرونت إند
-                  .AllowAnyHeader()
+            policy.WithOrigins("https://med-ai-v2-7gcx.vercel.app", "http://localhost:3000", "https://localhost:3000").AllowAnyHeader()
                   .AllowAnyMethod();
         });
 });
 
-// ================= Controllers =================
 builder.Services.AddControllers().AddJsonOptions(options =>
 {
     options.JsonSerializerOptions.PropertyNamingPolicy = null;
 });
 
-// ================= Swagger =================
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -62,16 +58,14 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-// ================= Database =================
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")
     )
 );
 
-// ================= JWT CONFIG =================
 var jwtSettings = builder.Configuration.GetSection("Jwt");
-var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]);
+var key = Encoding.UTF8.GetBytes(jwtSettings["Key"] ?? "YourFallbackSecretKeyHere");
 
 builder.Services.AddAuthentication(options =>
 {
@@ -92,7 +86,6 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-// ================= SERVICES =================
 builder.Services.AddHttpClient<AIService>();
 builder.Services.AddScoped<JwtService>();
 
@@ -138,20 +131,15 @@ app.Use(async (context, next) =>
     }
 });
 
-// ================= 2. تعديل الـ Middleware (تشغيل السواجر على السيرفر) =================
-// شيلنا شرط if (app.Environment.IsDevelopment()) عشان يفتح معاك على SmarterASP
 app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
     c.SwaggerEndpoint("/swagger/v1/swagger.json", "OncoScanAI API V1");
-    // لو عايز السواجر يفتح أول ما تفتح لينك الموقع مباشرة (بدون /swagger) فعل السطر الجاي:
-    // c.RoutePrefix = string.Empty; 
 });
 
 app.UseDeveloperExceptionPage();
 app.UseHttpsRedirection();
 
-// تفعيل الـ CORS قبل الـ Authentication
 app.UseCors("AllowVercelApp");
 
 app.UseAuthentication();

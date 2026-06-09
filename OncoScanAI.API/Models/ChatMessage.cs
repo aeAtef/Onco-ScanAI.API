@@ -12,16 +12,15 @@ namespace OncoScanAI.API.Models
         public int PatientID { get; set; }
 
         [Required]
-        public string Sender { get; set; } // "user" or "ai"
+        public string Sender { get; set; }
 
         [Required]
         public string Message { get; set; }
 
-        public string? AIResponse { get; set; }  // 👈 مهم جدًا
+        public string? AIResponse { get; set; }
 
         public DateTime SentAt { get; set; } = DateTime.Now;
 
-        // Navigation
         [ForeignKey("PatientID")]
         public Patient Patient { get; set; }
     }

@@ -24,9 +24,7 @@ namespace OncoScanAI.API.Data
 
         public DbSet<ChatMessage> ChatMessages { get; set; }
 
-        // =========================================
-        // Relations
-        // =========================================
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

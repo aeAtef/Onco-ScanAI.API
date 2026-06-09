@@ -16,8 +16,6 @@ namespace OncoScanAI.API.Models
 
         public DateTime GeneratedAt { get; set; } = DateTime.Now;
 
-        // Navigation Properties
-
         [ForeignKey("PatientID")]
         public Patient Patient { get; set; }
 
